@@ -561,13 +561,17 @@ const AdminDashboard = () => {
       return;
     }
 
-    // Validate file size (max 5MB)
-    const maxSize = 5 * 1024 * 1024; // 5MB
+    // Large photos (e.g. from a phone camera) are compressed to ~1MB before
+    // upload, so only reject files too big to compress reasonably.
+    const maxSize = 25 * 1024 * 1024; // 25MB
     if (file.size > maxSize) {
-      alert('File size too large. Maximum size is 5MB.');
+      alert('File size too large. Maximum size is 25MB.');
       e.target.value = ''; // Reset input
       return;
     }
+
+    // Reset the input so picking the same file again still triggers onChange
+    e.target.value = '';
 
     // Create preview
     const reader = new FileReader();
@@ -593,11 +597,12 @@ const AdminDashboard = () => {
         }
       );
 
-      // Update form with the uploaded image URL
-      setFormData({
-        ...formData,
+      // Update form with the uploaded image URL. Use the updater form so
+      // anything typed while the upload was running is kept.
+      setFormData((prev) => ({
+        ...prev,
         imageUrl: downloadURL
-      });
+      }));
 
       setImagePreview(downloadURL);
       alert('Image uploaded successfully to Supabase!');
@@ -613,10 +618,10 @@ const AdminDashboard = () => {
 
   const handleRemoveImagePreview = () => {
     setImagePreview(null);
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       imageUrl: ''
-    });
+    }));
   };
 
   // Reorder mode handlers
